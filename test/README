@@ -1,4 +1,3 @@
-Run python test/run_tests.py from the project root.
-Compatibility commands: python test/check_logic.py and python test/check_bus.py.
-Hardware models cover UART, timers, EEPROM reservations and TWI failures.
-See README.md for scope and hardware validation limits.
+Run python test/run_tests.py for game rules, display, I2C node, GPIO and clock.
+The I2C tests exercise the shared AVR TWI driver's interrupt handler and the
+real Wires game. Timing and electrical behaviour require a physical board.

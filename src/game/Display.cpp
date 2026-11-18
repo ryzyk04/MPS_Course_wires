@@ -59,6 +59,10 @@ void Display::update(const Game &game, uint32_t now)
             const bool on = (now / Config::BLINK_MS) % 2 == 0;
             pixel(Config::STATUS_PIXEL, 255, 255, 0, on ? Config::STATUS_BRIGHTNESS : 0);
         }
+    } else {
+        for (uint8_t index = 0; index < sizeof(pixels_) / 3; ++index) {
+            pixel(index, 0, 0, 0, 0);
+        }
     }
 
     if (dirty_ && Hardware::showPixels(pixels_, sizeof(pixels_))) {

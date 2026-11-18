@@ -1,50 +1,34 @@
 #include <avr/interrupt.h>
+#include <PuzzleBus/AvrTwi.h>
 
+#include "Config.h"
 #include "drivers/Board.h"
-#include "game/Game.h"
 #include "game/Display.h"
-#include "communication/Gateway.h"
-#include "communication/EspLink.h"
-
-namespace {
-
-Wires::Game game;
-Wires::Display display;
-Wires::Gateway gateway;
-Wires::EspLink link(game, gateway);
-
-} // namespace
+#include "communication/PuzzleLink.h"
 
 int main()
 {
     using namespace Wires;
 
+    Game game;
+    Display display;
+    PuzzleBus::PuzzleNode node(PuzzleBus::PuzzleType::Wires);
+    PuzzleBus::AvrTwiNode bus(node);
+    PuzzleLink link(game, node);
+
     Hardware::beginBoard();
     Hardware::beginClock();
-    Hardware::beginEspUart();
-    Hardware::beginTwi();
+    if (!bus.begin(Config::I2C_ADDRESS)) {
+        Hardware::debug(Hardware::Diagnostic::BusError);
+        return 1;
+    }
     sei();
-
-    link.begin(Hardware::buttonPressed(), Hardware::millis());
     Hardware::debug(Hardware::Diagnostic::Startup);
 
     for (;;) {
-        const uint32_t now = Hardware::millis();
-        const uint8_t openMask = Hardware::openWires();
-        link.update(now, openMask, Hardware::buttonPressed());
-
-        const State before = game.state();
-        const Result result = game.update(now, openMask);
-        if (before == State::WaitingForWires && game.state() == State::Playing) {
-            Hardware::debug(Hardware::Diagnostic::Ready);
-        }
-        if (result != Result::None) {
-            Hardware::debug(result == Result::Solved ? Hardware::Diagnostic::Solved :
-                                                       Hardware::Diagnostic::Failed);
-            link.report(result, now);
-        }
-
-        gateway.update(now);
-        display.update(game, now);
+        bus.update();
+        link.update(Hardware::millis(), Hardware::openWires());
+        bus.update();
+        display.update(game, Hardware::millis());
     }
 }

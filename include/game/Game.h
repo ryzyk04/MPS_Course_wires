@@ -11,6 +11,7 @@ enum class Result : uint8_t { None, Solved, Failed };
 class Game {
 public:
     bool start(uint16_t seed, Difficulty difficulty, uint32_t now, uint8_t openMask);
+    void stop() { state_ = State::WaitingForCommand; }
     Result update(uint32_t now, uint8_t openMask);
 
     const Puzzle &puzzle() const

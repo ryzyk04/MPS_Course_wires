@@ -1,4 +1,4 @@
-"""Compatibility entry point for the UART and gateway checks."""
+"""Compatibility entry point for the I2C checks."""
 from run_tests import main
 
 if __name__ == "__main__":

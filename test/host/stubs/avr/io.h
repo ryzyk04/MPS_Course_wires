@@ -9,6 +9,8 @@
 #define PB1 1
 #define PB2 2
 #define PB3 3
+#define PC4 4
+#define PC5 5
 #define U2X0 1
 #define UDRE0 5
 #define TXEN0 3
@@ -34,6 +36,7 @@
 #define TWEN 2
 
 inline uint8_t SREG = 0x80;
+inline uint8_t DDRC = 0, PORTC = 0;
 inline uint8_t DDRD = 0, PORTD = 0, PIND = 0;
 inline uint8_t DDRB = 0, PORTB = 0, PINB = 0;
 inline uint8_t UCSR0A = 0, UCSR0B = 0, UCSR0C = 0, UBRR0H = 0, UBRR0L = 0, UDR0 = 0;
@@ -48,47 +51,3 @@ struct FlagRegister {
     void raise(uint8_t flags) { value |= flags; }
 };
 inline FlagRegister TIFR0, TIFR1, PCIFR;
-
-inline uint8_t TWSR = 0, TWDR = 0, TWBR = 0;
-namespace HostTwi {
-struct Step { uint8_t status; uint8_t data; };
-inline std::deque<Step> steps;
-inline std::vector<uint8_t> written;
-inline bool stuck = false;
-inline bool stopStuck = false;
-inline unsigned stops = 0;
-inline unsigned recoveries = 0;
-inline void reset()
-{
-    steps.clear();
-    written.clear();
-    stuck = stopStuck = false;
-    stops = recoveries = 0;
-}
-}
-
-struct TwiControl {
-    uint8_t value = 0;
-    void operator=(uint8_t next)
-    {
-        if (!next) {
-            ++HostTwi::recoveries;
-        }
-        value = next & uint8_t(~_BV(TWINT));
-        if (next & _BV(TWSTO)) {
-            ++HostTwi::stops;
-            if (!HostTwi::stopStuck) { value &= uint8_t(~_BV(TWSTO)); }
-        } else if (next & _BV(TWINT)) {
-            HostTwi::written.push_back(TWDR);
-            if (!HostTwi::stuck && !HostTwi::steps.empty()) {
-                const auto step = HostTwi::steps.front();
-                HostTwi::steps.pop_front();
-                TWSR = step.status;
-                TWDR = step.data;
-                value |= _BV(TWINT);
-            }
-        }
-    }
-    operator uint8_t() const { return value; }
-};
-inline TwiControl TWCR;

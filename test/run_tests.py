@@ -28,26 +28,25 @@ def main(arguments=None):
         executable = out / (name + (".exe" if sys.platform == "win32" else ""))
         subprocess.run([compiler, *common, *extra_flags,
                         *[str(root / source) for source in sources],
-                        *[str(library / "src/core" / name) for name in ("Protocol.cpp", "Node.cpp", "Master.cpp")],
                         "-o", str(executable)], check=True, timeout=120)
         subprocess.run([str(executable), *run_arguments], check=True, timeout=120)
 
     if options.group != "hardware":
+        stubs = library / "tests/host/stubs"
         sources = [
-            "test/host/core_tests.cpp", "test/host/MockBoard.cpp", "test/host/shared_tests.cpp",
+            "test/host/core_tests.cpp", "test/host/MockBoard.cpp",
             "src/game/Puzzle.cpp", "src/game/Rules.cpp", "src/game/Game.cpp",
-            "src/game/Display.cpp", "src/communication/Text.cpp",
-            "src/communication/Gateway.cpp", "src/communication/EspLink.cpp",
+            "src/game/Display.cpp", "src/communication/PuzzleLink.cpp",
+            library / "src/core/Protocol.cpp", library / "src/core/Node.cpp",
+            library / "src/avr/AvrTwi.cpp",
         ]
-        build_and_run("core", sources, run_arguments=(options.group,))
+        build_and_run("core", sources, ("-I", str(stubs)), (options.group,))
 
     if options.group in ("all", "hardware"):
         flags = ("-DF_CPU=16000000UL", "-I", str(root / "test" / "host" / "stubs"))
-        build_and_run("uart", [
-            "test/host/uart_tests.cpp", "src/drivers/EspUart.cpp",
-            "src/drivers/Clock.cpp", "src/drivers/Board.cpp",
+        build_and_run("hardware", [
+            "test/host/hardware_tests.cpp", "src/drivers/Clock.cpp", "src/drivers/Board.cpp",
         ], flags)
-        build_and_run("twi", ["test/host/twi_tests.cpp", "src/drivers/Twi.cpp"], flags)
     return 0
 
 
