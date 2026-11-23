@@ -1,0 +1,12 @@
+Plotted to 'C:\Users\Sergey\Documents\PlatformIO\Projects\MPS_course\wires\hardware\gerber\puzzle_wires-F_Cu.gbr'.
+Plotted to 'C:\Users\Sergey\Documents\PlatformIO\Projects\MPS_course\wires\hardware\gerber\puzzle_wires-B_Cu.gbr'.
+Plotted to 'C:\Users\Sergey\Documents\PlatformIO\Projects\MPS_course\wires\hardware\gerber\puzzle_wires-F_Paste.gbr'.
+Plotted to 'C:\Users\Sergey\Documents\PlatformIO\Projects\MPS_course\wires\hardware\gerber\puzzle_wires-B_Paste.gbr'.
+Plotted to 'C:\Users\Sergey\Documents\PlatformIO\Projects\MPS_course\wires\hardware\gerber\puzzle_wires-F_Silkscreen.gbr'.
+Plotted to 'C:\Users\Sergey\Documents\PlatformIO\Projects\MPS_course\wires\hardware\gerber\puzzle_wires-B_Silkscreen.gbr'.
+Plotted to 'C:\Users\Sergey\Documents\PlatformIO\Projects\MPS_course\wires\hardware\gerber\puzzle_wires-F_Mask.gbr'.
+Plotted to 'C:\Users\Sergey\Documents\PlatformIO\Projects\MPS_course\wires\hardware\gerber\puzzle_wires-B_Mask.gbr'.
+Plotted to 'C:\Users\Sergey\Documents\PlatformIO\Projects\MPS_course\wires\hardware\gerber\puzzle_wires-Edge_Cuts.gbr'.
+Created Gerber job file 'C:\Users\Sergey\Documents\PlatformIO\Projects\MPS_course\wires\hardware\gerber\puzzle_wires-job.gbrjob'.
+Информация: Done.
+Информация: Done.
