@@ -2310,7 +2310,7 @@
 	)
 	(wire
 		(pts
-			(xy 177.8 88.9) (xy 172.72 88.9)
+			(xy 189.23 90.17) (xy 172.72 90.17)
 		)
 		(stroke
 			(width 0)
@@ -2370,7 +2370,7 @@
 	)
 	(wire
 		(pts
-			(xy 172.72 88.9) (xy 172.72 92.71)
+			(xy 172.72 90.17) (xy 172.72 92.71)
 		)
 		(stroke
 			(width 0)
@@ -2570,7 +2570,7 @@
 	)
 	(wire
 		(pts
-			(xy 173.99 95.25) (xy 173.99 91.44)
+			(xy 173.99 95.25) (xy 173.99 92.71)
 		)
 		(stroke
 			(width 0)
@@ -2640,7 +2640,7 @@
 	)
 	(wire
 		(pts
-			(xy 173.99 91.44) (xy 177.8 91.44)
+			(xy 173.99 92.71) (xy 189.23 92.71)
 		)
 		(stroke
 			(width 0)
@@ -2759,7 +2759,7 @@
 		(uuid "fbbd6c52-2ad7-4fa4-bfd6-e54913159a8f")
 	)
 	(label "SDA"
-		(at 172.72 88.9 0)
+		(at 172.72 90.17 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -2769,7 +2769,7 @@
 		(uuid "7c28d84c-2794-41b7-8ccd-456745a0fe29")
 	)
 	(label "SCL"
-		(at 173.99 91.44 0)
+		(at 173.99 92.71 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -4058,6 +4058,78 @@
 		)
 	)
 	(symbol
+		(lib_id "Connector_Generic:Conn_01x03")
+		(at 194.31 92.71 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "642bf578-e480-441b-99d7-f620c3b4998c")
+		(property "Reference" "J10"
+			(at 193.04 91.44 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "I2C"
+			(at 189.738 98.044 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical"
+			(at 194.31 92.71 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 194.31 92.71 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Generic connector, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)"
+			(at 194.31 92.71 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "2"
+			(uuid "8b6b0b78-efba-43c8-a684-ef973ad622d8")
+		)
+		(pin "1"
+			(uuid "7719fa78-e3cb-47fd-8ba6-ad7bb3972d63")
+		)
+		(pin "3"
+			(uuid "85d98443-159b-4017-a922-0b847ffc628c")
+		)
+		(instances
+			(project "puzzle_wires"
+				(path "/97c1646e-3547-4c21-99fd-de540d1c26e3"
+					(reference "J10")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "power:GND")
 		(at 173.99 124.46 180)
 		(unit 1)
@@ -4556,7 +4628,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
+		(property "Footprint" "Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical"
 			(at 92.71 90.17 0)
 			(effects
 				(font
@@ -5426,75 +5498,6 @@
 	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x02")
-		(at 182.88 88.9 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "d2ed7162-3c1c-4d55-a807-97fcc2649e6e")
-		(property "Reference" "J10"
-			(at 181.61 90.17 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "I2C"
-			(at 181.356 93.98 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
-			(at 182.88 88.9 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 182.88 88.9 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)"
-			(at 182.88 88.9 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "e37bb84c-27a3-483b-85ab-3c846b01e01a")
-		)
-		(pin "2"
-			(uuid "d4afd8b6-3763-4487-9d77-ee0ec90df075")
-		)
-		(instances
-			(project "sergey_part"
-				(path "/97c1646e-3547-4c21-99fd-de540d1c26e3"
-					(reference "J10")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Connector_Generic:Conn_01x02")
 		(at 205.74 129.54 270)
 		(unit 1)
 		(exclude_from_sim no)
@@ -5759,6 +5762,72 @@
 			(project "sergey_part"
 				(path "/97c1646e-3547-4c21-99fd-de540d1c26e3"
 					(reference "#PWR07")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 189.23 95.25 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "ffddf8e3-9fca-43c6-9ab5-50697d925754")
+		(property "Reference" "#PWR017"
+			(at 189.23 101.6 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 189.23 100.33 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 189.23 95.25 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 189.23 95.25 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 189.23 95.25 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "7ab2e544-b97c-49c6-ac42-de167e739f84")
+		)
+		(instances
+			(project "puzzle_wires"
+				(path "/97c1646e-3547-4c21-99fd-de540d1c26e3"
+					(reference "#PWR017")
 					(unit 1)
 				)
 			)
