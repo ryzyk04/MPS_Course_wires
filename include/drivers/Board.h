@@ -13,6 +13,7 @@ enum class Diagnostic : uint8_t {
 // ATmega328P, 16 МГц. GPIO, TWI и аппаратный USART для USB.
 void beginBoard();
 uint8_t openWires();
+uint32_t randomStartupValue();
 void debug(Diagnostic event);
 void debugRound(uint16_t seed, uint8_t difficulty, uint8_t targets);
 

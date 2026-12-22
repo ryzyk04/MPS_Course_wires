@@ -23,6 +23,7 @@ bool generatePuzzle(uint16_t seed, Difficulty difficulty, Puzzle &out)
     puzzle.seed = seed;
     puzzle.difficulty = difficulty;
 
+    // Разбираем четырёхзначный сид для таблиц правил.
     uint16_t digits = seed;
     for (int8_t index = 3; index >= 0; --index) {
         puzzle.digits[index] = uint8_t(digits % 10);
@@ -30,9 +31,10 @@ bool generatePuzzle(uint16_t seed, Difficulty difficulty, Puzzle &out)
     }
 
     uint32_t randomState = uint32_t(seed) + 1;
-    uint8_t positions[5] = {0, 1, 2, 3, 4};
+    uint8_t positions[WIRE_COUNT] = {0, 1, 2, 3, 4};
 
-    for (uint8_t index = 4; index > 0; --index) {
+    // Перемешиваем позиции и выбираем от трёх до пяти активных.
+    for (uint8_t index = WIRE_COUNT - 1; index > 0; --index) {
         const uint8_t other = uint8_t(nextRandom(randomState, index + 1));
         const uint8_t previous = positions[index];
         positions[index] = positions[other];
@@ -46,7 +48,7 @@ bool generatePuzzle(uint16_t seed, Difficulty difficulty, Puzzle &out)
 
     // Правила работают с активными проводами слева направо.
     uint8_t activeIndex = 0;
-    for (uint8_t position = 0; position < 5; ++position) {
+    for (uint8_t position = 0; position < WIRE_COUNT; ++position) {
         if (puzzle.activeMask & wireBit(position)) {
             puzzle.positions[activeIndex] = position;
             puzzle.colors[activeIndex] = uint8_t(nextRandom(randomState, COLOR_COUNT));
@@ -54,6 +56,7 @@ bool generatePuzzle(uint16_t seed, Difficulty difficulty, Puzzle &out)
         }
     }
 
+    // По цветам, сиду и сложности определяем правильные разрывы.
     puzzle.targetMask = chooseTargets(puzzle);
     out = puzzle;
     return true;

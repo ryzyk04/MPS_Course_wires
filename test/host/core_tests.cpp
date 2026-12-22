@@ -261,6 +261,24 @@ void busTests()
     using PuzzleBus::Operation;
     using PuzzleBus::PuzzleType;
     using BusState = PuzzleBus::State;
+    run("standalone generates a local round without I2C", [] {
+        for (uint8_t difficulty = 0; difficulty < 3; ++difficulty) {
+            Game game;
+            PuzzleBus::PuzzleNode node(PuzzleType::Wires);
+            PuzzleLink link(game, node);
+            CHECK(link.startStandalone(uint32_t(difficulty) * 10000 + 42 + difficulty));
+            link.update(0, 0);
+            CHECK(node.status().state == BusState::Preparing);
+            CHECK(game.puzzle().seed == 42 + difficulty);
+            CHECK(game.puzzle().difficulty == difficulty);
+            link.update(Config::READY_MS, 0);
+            CHECK(node.status().state == BusState::Playing);
+            const uint8_t targets = game.puzzle().targetMask;
+            link.update(200, targets);
+            link.update(200 + Config::WIRE_DEBOUNCE_MS, targets);
+            CHECK(node.status().state == BusState::Solved);
+        }
+    });
     run("I2C node reports physical readiness, results and handles repeated rounds", [] {
         Game game;
         PuzzleBus::PuzzleNode node(PuzzleType::Wires);
@@ -328,14 +346,32 @@ void displayTests()
         display.update(game, 1);
         display.update(game, 2);
         CHECK(Mock::showCalls == 2);
-        CHECK(Mock::pixels == std::vector<uint8_t>(24, 0));
+        CHECK(Mock::pixels == std::vector<uint8_t>(Config::LED_FRAME_BYTES, 0));
         makeReady(game);
         display.update(game, 200);
-        CHECK(Mock::pixels.size() == 24);
-        CHECK(Mock::pixels[Config::DIFFICULTY_PIXEL * 3] == Config::STATUS_BRIGHTNESS);
+        CHECK(Mock::pixels.size() == Config::LED_FRAME_BYTES);
+        constexpr uint8_t status = Config::STATUS_PIXEL * 3;
+        CHECK(Mock::pixels[status] == Config::STATUS_BRIGHTNESS);
+        CHECK(Mock::pixels[status + 1] == Config::STATUS_BRIGHTNESS);
+        CHECK(Mock::pixels[status + 2] == 0);
+        for (uint8_t pos = 0; pos < WIRE_COUNT; ++pos) {
+            const bool lit = Mock::pixels[pos * 3] || Mock::pixels[pos * 3 + 1] ||
+                             Mock::pixels[pos * 3 + 2];
+            CHECK(lit == bool(game.puzzle().activeMask & wireBit(pos)));
+        }
+        CHECK(cut(game, game.puzzle().targetMask, 300) == Result::Solved);
+        display.update(game, 340);
+        CHECK(Mock::pixels[status] == Config::STATUS_BRIGHTNESS);
+        CHECK(Mock::pixels[status + 1] == 0 && Mock::pixels[status + 2] == 0);
+        makeReady(game);
+        const uint8_t forbidden = firstBit(game.puzzle().activeMask & ~game.puzzle().targetMask);
+        CHECK(cut(game, forbidden, 400) == Result::Failed);
+        display.update(game, 440);
+        CHECK(Mock::pixels[status] == 0 && Mock::pixels[status + 2] == 0);
+        CHECK(Mock::pixels[status + 1] == Config::STATUS_BRIGHTNESS);
         game.stop();
-        display.update(game, 201);
-        CHECK(Mock::pixels == std::vector<uint8_t>(24, 0));
+        display.update(game, 441);
+        CHECK(Mock::pixels == std::vector<uint8_t>(Config::LED_FRAME_BYTES, 0));
     });
 }
 

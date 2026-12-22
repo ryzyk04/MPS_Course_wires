@@ -16,14 +16,18 @@ constexpr bool DEBUG_SOLUTION = false;
 constexpr uint8_t I2C_ADDRESS = 0x10;
 constexpr uint16_t LED_RESET_US = 300;
 
-constexpr uint8_t STATUS_PIXEL = 6;
-constexpr uint8_t DIFFICULTY_PIXEL = 7;
+// Пять пикселей на D8 и один отдельный пиксель на D9.
+constexpr uint8_t WIRE_PIXEL_COUNT = 5;
+constexpr uint8_t STATUS_PIXEL = WIRE_PIXEL_COUNT;
+constexpr uint8_t LED_FRAME_BYTES = (WIRE_PIXEL_COUNT + 1) * 3;
 
 static_assert(BLINK_MS > 0, "Blink interval must be positive");
-static_assert(STATUS_PIXEL >= 6 && STATUS_PIXEL < 8 &&
-              DIFFICULTY_PIXEL >= 6 && DIFFICULTY_PIXEL < 8 &&
-              STATUS_PIXEL != DIFFICULTY_PIXEL,
-              "Status and difficulty must use distinct pixels 7 and 8");
+
+#ifdef WIRES_STANDALONE
+constexpr bool STANDALONE = true;
+#else
+constexpr bool STANDALONE = false;
+#endif
 
 } // namespace Config
 } // namespace Wires

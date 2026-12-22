@@ -3,8 +3,21 @@
 
 namespace Wires {
 
+// Автономный режим сам создаёт команду запуска с сидом и сложностью.
+bool PuzzleLink::startStandalone(uint32_t randomValue)
+{
+    PuzzleBus::Frame frame;
+    frame.operation = PuzzleBus::Operation::Generate;
+    frame.status.type = PuzzleBus::PuzzleType::Wires;
+    frame.status.round.id = 1;
+    frame.status.round.seed = randomValue % 10000;
+    frame.status.round.difficulty = (randomValue / 10000) % 3;
+    return node_.receive(frame);
+}
+
 void PuzzleLink::update(uint32_t now, uint8_t openMask)
 {
+    // Получаем параметры раунда и генерируем задание.
     PuzzleBus::Command command;
     if (node_.takeCommand(command)) {
         if (command.operation == PuzzleBus::Operation::Generate) {
@@ -17,6 +30,7 @@ void PuzzleLink::update(uint32_t now, uint8_t openMask)
         }
     }
 
+    // Обновляем входы и передаём готовность и результат в PuzzleBus.
     const State before = game_.state();
     const Result result = game_.update(now, openMask);
     if (before == State::WaitingForWires && game_.state() == State::Playing) {

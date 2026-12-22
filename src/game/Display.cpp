@@ -7,7 +7,7 @@ namespace {
 
 struct Color { uint8_t red, green, blue; };
 const Color PALETTE[COLOR_COUNT] = {
-    {255,255,255}, {255,0,51}, {255,0,0}, {255,180,0}, {255,255,0},
+    {255,255,255}, {255,0,51}, {255,0,0}, {255,51,0}, {255,180,0},
     {0,255,0}, {0,200,255}, {0,0,255}, {162,0,230}
 };
 
@@ -15,6 +15,7 @@ const Color PALETTE[COLOR_COUNT] = {
 
 void Display::pixel(uint8_t index, uint8_t red, uint8_t green, uint8_t blue, uint8_t brightness)
 {
+    // WS2812 принимает компоненты в порядке GRB с учётом яркости.
     const uint8_t grb[3] = {
         uint8_t(uint16_t(green) * brightness / 255),
         uint8_t(uint16_t(red) * brightness / 255),
@@ -35,7 +36,8 @@ void Display::update(const Game &game, uint32_t now)
     if (game.state() != State::WaitingForCommand) {
         const Puzzle &puzzle = game.puzzle();
         uint8_t active = 0;
-        for (uint8_t position = 0; position < 5; ++position) {
+        // На D8 светятся только активные позиции проводов.
+        for (uint8_t position = 0; position < Config::WIRE_PIXEL_COUNT; ++position) {
             if (puzzle.activeMask & wireBit(position)) {
                 const Color &color = PALETTE[puzzle.colors[active++]];
                 pixel(position, color.red, color.green, color.blue, Config::STRIP_BRIGHTNESS);
@@ -44,13 +46,7 @@ void Display::update(const Game &game, uint32_t now)
             }
         }
 
-        pixel(5, 0, 0, 0, 0);
-        const Color difficulty = puzzle.difficulty == EASY ? PALETTE[COLOR_GREEN] :
-                                 puzzle.difficulty == MEDIUM ? PALETTE[COLOR_YELLOW] :
-                                 PALETTE[COLOR_RED];
-        pixel(Config::DIFFICULTY_PIXEL, difficulty.red, difficulty.green,
-              difficulty.blue, Config::STATUS_BRIGHTNESS);
-
+        // Отдельный индикатор D9 показывает состояние игры.
         if (game.state() == State::Solved) {
             pixel(Config::STATUS_PIXEL, 0, 255, 0, Config::STATUS_BRIGHTNESS);
         } else if (game.state() == State::Failed) {
@@ -65,6 +61,7 @@ void Display::update(const Game &game, uint32_t now)
         }
     }
 
+    // Передаём данные только при изменении цвета.
     if (dirty_ && Hardware::showPixels(pixels_, sizeof(pixels_))) {
         dirty_ = false;
     }

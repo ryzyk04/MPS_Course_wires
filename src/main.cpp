@@ -16,19 +16,30 @@ int main()
     PuzzleBus::AvrTwiNode bus(node);
     PuzzleLink link(game, node);
 
+    // Настраиваем GPIO, UART и системный таймер.
     Hardware::beginBoard();
     Hardware::beginClock();
-    if (!bus.begin(Config::I2C_ADDRESS)) {
+    if (!Config::STANDALONE && !bus.begin(Config::I2C_ADDRESS)) {
         Hardware::debug(Hardware::Diagnostic::BusError);
         return 1;
     }
     sei();
     Hardware::debug(Hardware::Diagnostic::Startup);
 
+    // При автономном запуске параметры выбираются из шума свободных входов АЦП.
+    if (Config::STANDALONE) {
+        link.startStandalone(Hardware::randomStartupValue());
+    }
+
+    // Основной цикл обслуживает связь, провода и светодиоды.
     for (;;) {
-        bus.update();
+        if (!Config::STANDALONE) {
+            bus.update();
+        }
         link.update(Hardware::millis(), Hardware::openWires());
-        bus.update();
+        if (!Config::STANDALONE) {
+            bus.update();
+        }
         display.update(game, Hardware::millis());
     }
 }

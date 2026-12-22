@@ -1,4 +1,5 @@
 #include "drivers/Board.h"
+#include "drivers/Pins.h"
 #include "Config.h"
 
 #include <avr/io.h>
@@ -20,11 +21,11 @@ namespace {
 
 #define PIXEL_PADDING "nop\n\tnop\n\tnop\n\tnop\n\tnop\n\tnop\n\tnop\n\tnop\n\t"
 
-void transmit(const uint8_t *data, uint8_t remaining)
+void transmit(const uint8_t *data, uint8_t remaining, uint8_t pinMask)
 {
     uint8_t value;
-    const uint8_t low = PORTB & uint8_t(~_BV(PB0));
-    const uint8_t high = low | _BV(PB0);
+    const uint8_t low = PORTB & uint8_t(~pinMask);
+    const uint8_t high = low | pinMask;
 
     asm volatile(
         "ld %[value], Z+\n\t"
@@ -62,7 +63,8 @@ namespace Hardware {
 bool showPixels(const uint8_t *data, uint8_t size)
 {
     static uint32_t lastAttempt = 0;
-    if (!data || !size || uint32_t(micros() - lastAttempt) < Config::LED_RESET_US) {
+    if (!data || size != Config::LED_FRAME_BYTES ||
+        uint32_t(micros() - lastAttempt) < Config::LED_RESET_US) {
         return false;
     }
 
@@ -70,8 +72,11 @@ bool showPixels(const uint8_t *data, uint8_t size)
     cli();
 
     // При адресованной транзакции TWI аппаратно удерживает SCL до ISR.
-    transmit(data, size);
-    PORTB &= uint8_t(~_BV(PB0));
+    // Первые пять пикселей идут на D8, последний — на D9.
+    constexpr uint8_t WIRE_BYTES = Config::WIRE_PIXEL_COUNT * 3;
+    transmit(data, WIRE_BYTES, Pins::WIRE_LEDS);
+    transmit(data + WIRE_BYTES, 3, Pins::STATUS_LED);
+    PORTB &= uint8_t(~Pins::LED_OUTPUTS);
     SREG = saved;
     lastAttempt = micros();
     return true;

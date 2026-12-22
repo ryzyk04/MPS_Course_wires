@@ -33,7 +33,7 @@ private:
     uint8_t rawOpen_ = 0;
     uint8_t stableOpen_ = 0;
     uint8_t cutMask_ = 0;
-    uint32_t changedAt_[5] = {};
+    uint32_t changedAt_[WIRE_COUNT] = {};
     uint32_t closedSince_ = 0;
     bool allClosed_ = false;
 };

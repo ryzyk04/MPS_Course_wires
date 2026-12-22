@@ -10,11 +10,12 @@ bool Game::start(uint16_t seed, Difficulty difficulty, uint32_t now, uint8_t ope
         return false;
     }
 
+    // Сбрасываем состояние игры и запоминаем текущие входы.
     puzzle_ = next;
-    rawOpen_ = openMask & 0x1F;
+    rawOpen_ = openMask & WIRE_MASK;
     stableOpen_ = rawOpen_;
     cutMask_ = 0;
-    for (uint8_t index = 0; index < 5; ++index) {
+    for (uint8_t index = 0; index < WIRE_COUNT; ++index) {
         changedAt_[index] = now;
     }
     allClosed_ = false;
@@ -29,9 +30,10 @@ Result Game::update(uint32_t now, uint8_t openMask)
         return Result::None;
     }
 
-    openMask &= 0x1F;
+    // Фильтруем дребезг каждого провода независимо.
+    openMask &= WIRE_MASK;
     uint8_t newCuts = 0;
-    for (uint8_t index = 0; index < 5; ++index) {
+    for (uint8_t index = 0; index < WIRE_COUNT; ++index) {
         const uint8_t bit = wireBit(index);
         if ((openMask & bit) != (rawOpen_ & bit)) {
             rawOpen_ ^= bit;
@@ -68,6 +70,7 @@ Result Game::update(uint32_t now, uint8_t openMask)
         return Result::None;
     }
 
+    // Учитываем только подтверждённые разрывы активных проводов.
     cutMask_ |= newCuts & puzzle_.activeMask;
     if (cutMask_ & uint8_t(~puzzle_.targetMask)) {
         state_ = State::Failed;

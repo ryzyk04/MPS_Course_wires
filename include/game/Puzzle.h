@@ -4,6 +4,9 @@
 
 namespace Wires {
 
+constexpr uint8_t WIRE_COUNT = 5;
+constexpr uint8_t WIRE_MASK = (1 << WIRE_COUNT) - 1;
+
 enum Difficulty : uint8_t { EASY, MEDIUM, HARD };
 
 enum ColorId : uint8_t {
@@ -15,8 +18,8 @@ struct Puzzle {
     uint16_t seed = 0;
     Difficulty difficulty = EASY;
     uint8_t digits[4] = {};
-    uint8_t colors[5] = {};
-    uint8_t positions[5] = {};
+    uint8_t colors[WIRE_COUNT] = {};
+    uint8_t positions[WIRE_COUNT] = {};
     uint8_t count = 0;
     uint8_t activeMask = 0;
     uint8_t targetMask = 0;
